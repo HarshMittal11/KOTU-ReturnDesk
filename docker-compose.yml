@@ -1,0 +1,79 @@
+# One-command start:  docker compose up --build
+#   db   -> PostgreSQL 16 (internal only)
+#   api  -> FastAPI backend on http://localhost:8000 (runs migrations + seed on boot)
+#   web  -> Parent portal on http://localhost:3000 (nginx, proxies /api to the backend)
+# Optional: docker compose --profile mocks up --build   also starts the mock couriers/Razorpay on :9100
+#
+# Every value can be overridden from a .env file (see .env.example).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-returndesk}
+      POSTGRES_USER: ${POSTGRES_USER:-returndesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-returndesk}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-test}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-returndesk}:${POSTGRES_PASSWORD:-returndesk}@db:5432/${POSTGRES_DB:-returndesk}
+      SHOPIFY_WEBHOOK_SECRET: ${SHOPIFY_WEBHOOK_SECRET:-kotu_test_secret}
+      JWT_SECRET: ${JWT_SECRET:-}
+      TOKEN_TTL_HOURS: ${TOKEN_TTL_HOURS:-12}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      COURIER_ITHINK_URL: ${COURIER_ITHINK_URL:-http://host.docker.internal:9100/ithink}
+      COURIER_SHIPDELIGHT_URL: ${COURIER_SHIPDELIGHT_URL:-http://host.docker.internal:9100/shipdelight}
+      RAZORPAY_API_URL: ${RAZORPAY_API_URL:-http://host.docker.internal:9100/razorpay}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      COURIER_TIMEOUT_SECONDS: ${COURIER_TIMEOUT_SECONDS:-2}
+      RAZORPAY_TIMEOUT_SECONDS: ${RAZORPAY_TIMEOUT_SECONDS:-10}
+      WAREHOUSE_PINCODE: ${WAREHOUSE_PINCODE:-121001}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    # Lets the container reach mocks running on the host (works on Linux too).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+  # Optional helper: the kit's mock couriers + Razorpay, published on the host's :9100,
+  # so the default host.docker.internal URLs above reach it.
+  mocks:
+    profiles: ["mocks"]
+    image: python:3.12-alpine
+    command: ["python", "/mocks/mock_server.py", "--host", "0.0.0.0", "--port", "9100"]
+    volumes:
+      - ./mocks:/mocks:ro
+    ports:
+      - "9100:9100"
+
+volumes:
+  pgdata:
