@@ -1,0 +1,271 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
+endobj
+5 0 obj
+<< /Length 6938 >>
+stream
+BT /F2 17.5 Tf 0.08 0.14 0.24 rg 48.0 791.9 Td (KOTU ReturnDesk -- Engineering Write-Up) Tj ET
+BT /F1 9.5 Tf 0.35 0.40 0.47 rg 48.0 767.9 Td (Online Uniform Store Returns System  |  FastAPI + PostgreSQL 16 + Mobile Parent Portal) Tj ET
+0.15 G 1.40 w 48.0 748.9 m 547.3 748.9 l S
+BT /F2 12.5 Tf 0.08 0.14 0.24 rg 48.0 736.9 Td (1. Solution Overview) Tj ET
+0.80 G 0.60 w 48.0 718.4 m 547.3 718.4 l S
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 48.0 710.4 Td (KOTU ReturnDesk is a full-stack returns management system built for KOTU's online uniform store. It) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 48.0 696.6 Td (implements API_CONTRACT.md strictly across three Dockerised services orchestrated with a single docker) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 48.0 682.8 Td (compose up --build command:) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 664.5 Td (1.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 664.5 Td (PostgreSQL 16 \(db\): Stores orders, order lines, webhook delivery IDs, staff accounts, OTP) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 650.7 Td (challenges, return tickets, frozen per-line GST refund breakdowns, state-transition audit events,) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 636.9 Td (and idempotent Razorpay payout records. Money is stored exclusively as BIGINT paise and timestamps) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 623.1 Td (as UTC TIMESTAMPTZ.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 605.3 Td (2.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 605.3 Td (FastAPI + psycopg 3 Backend \(api, port 8000\):) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 587.5 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 587.5 Td (Runs an advisory-locked forward SQL migration runner \(app/migrate.py\) and idempotent seed script) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 573.9 Td (\(app/seed.py\) automatically at container startup.) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 556.8 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 556.8 Td (Uses explicit parameterised SQL rather than an ORM so row-level locks \(SELECT ... FOR UPDATE\), ON) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 543.2 Td (CONFLICT upserts, and atomic payout claims are transparent and auditable.) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 526.1 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 526.1 Td (Isolates pure business rules \(app/money.py, app/phone.py, app/gst.py, app/eligibility.py\) from HTTP) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 512.5 Td (and database code so every paisa calculation is deterministically unit-tested.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 495.4 Td (3.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 495.4 Td (Mobile-First Parent Portal & Staff Desk \(web, port 3000\):) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 477.6 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 477.6 Td (Served by nginx:1.27-alpine, which reverse-proxies /api/* to api:8000.) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 460.5 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 460.5 Td (Built specifically for a 360 px mobile viewport \(46 px touch targets, 16 px inputs to prevent) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 446.9 Td (mobile browser focus zoom, zero horizontal overflow, integer-only rupee formatting\) walking parents) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 433.3 Td (through OTP Login -> My Orders -> Request Return -> Review Refund & GST Breakdown -> Track Status, plus) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 419.7 Td (a built-in Staff Desk switcher for interactive triage, courier comparison, and refund payout) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 74.0 406.1 Td (testing.) Tj ET
+BT /F2 12.5 Tf 0.08 0.14 0.24 rg 48.0 385.0 Td (2. Edge Cases Handled and How) Tj ET
+0.80 G 0.60 w 48.0 366.5 m 547.3 366.5 l S
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 358.5 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 358.5 Td (Money & GST Arithmetic -- IEEE-754 float drift \(float\("1299.10"\) * 100 == 129909.99999999999\) & Python) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 345.5 Td (banker's round\(2.5\) == 2) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 331.5 Td (Webhook JSON numbers parse via Decimal \(parse_float=Decimal\); rupees_to_paise rejects) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 318.5 Td (floats/booleans/sub-paisa fractions. All division uses integer half-up rounding: \(2  numerator +) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 305.5 Td (denominator\) // \(2  denominator\).) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 287.5 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 287.5 Td (GST Rs.2,500 Slab Boundary -- Multi-unit discount producing fractional-paisa unit price \(e.g. 2 units for) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 274.5 Td (Rs.5,000.01 = Rs.2,500.005/unit\) or exact Rs.2,500.00 boundary) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 260.5 Td (Evaluated without division via cross-multiplication: line_paid_paise > 250_000 * quantity. Exact) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 247.5 Td (Rs.2,500.00 gets 5%; Rs.2,500.005 gets 18%; product_type == "BELT" always gets 18%.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 229.5 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 229.5 Td (Odd Tax Split in Haryana -- Odd GST paisa total \(e.g. 51 paise tax on intra-state HR order\)) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 215.5 Td (cgst = tax // 2 \(25\), sgst = tax - cgst \(26\), igst = 0, guaranteeing taxable + cgst + sgst + igst ==) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 202.5 Td (amount_paise for every integer amount.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 184.5 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 184.5 Td (Shopify Webhook Retries & Updates -- Retried X-Shopify-Webhook-Id vs updated order with new webhook ID;) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 171.5 Td (whitespace tampering) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 157.5 Td (HMAC-SHA256 is verified in constant time \(hmac.compare_digest\) against the raw request bytes before JSON) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 144.5 Td (parsing. webhook_deliveries claims webhook_id via INSERT ... ON CONFLICT DO NOTHING: duplicates return) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 131.5 Td (duplicate: true with zero side effects; new webhook IDs upsert the order and lines.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 113.5 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 113.5 Td (Phone Formats -- +91 98765 43210, 09876543210, 919876543210, \(+91\) 98765-43210, non-Indian +1...,) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 100.5 Td (landlines starting 0-5) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 86.5 Td (normalize_phone validates allowed punctuation, verifies an explicit + prefix is +91, strips trunk) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 73.5 Td (prefixes \(0, 91, 091, 0091\), enforces ^[6-9]\\d{9}$, and stores canonical +91XXXXXXXXXX.) Tj ET
+BT /F1 8.5 Tf 0.40 0.44 0.50 rg 48.0 26.0 Td (KOTU ReturnDesk -- Engineering Write-Up   |   Page 1 of 4) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 7255 >>
+stream
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 791.9 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 791.9 Td (Security & Ownership Leaks -- Customer probing another customer's order_id, ticket_id, or Idempotency-) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 778.9 Td (Key; forged alg: none JWTs; \\u0000 NUL bytes; timing user enumeration) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 764.9 Td (Foreign orders/tickets return 404 ORDER_NOT_FOUND / 404 TICKET_NOT_FOUND \(indistinguishable from missing) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 751.9 Td (IDs\). Idempotency keys are scoped to \(customer_phone, idempotency_key\). JWT decode pins) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 738.9 Td (algorithms=["HS256"]. Unknown staff emails verify against a precomputed DUMMY_PASSWORD_HASH. JSON parser) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 725.9 Td (rejects NaN/Infinity/\\x00 with 400.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 707.9 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 707.9 Td (Concurrent Return Lodging -- Two simultaneous requests trying to return the last eligible unit, or) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 694.9 Td (splitting the same line_item_id across two entries in items) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 680.9 Td (Repeated line_item_id entries are coalesced before validation. create_ticket locks the orders row) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 667.9 Td (\(SELECT ... FOR UPDATE\), re-checks the idempotency key under the lock, then checks returnable_quantity --) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 654.9 Td (preventing both double-spends and false 422 errors on concurrent same-key retries.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 636.9 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 636.9 Td (Literal Staff Search -- q containing SQL LIKE wildcards \(%, _, \\\) or quotes \('\), or huge page causing) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 623.9 Td (BIGINT OFFSET overflow) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 609.9 Td (Uses parameterised strpos\(lower\(o.name\), lower\(%s\)\) > 0, which has no wildcards or escape characters.) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 596.9 Td (Short-circuits when offset >= total.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 578.9 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 578.9 Td (Concurrent State Transitions -- Two staff members clicking Approve/Reject simultaneously; rejected units) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 565.9 Td (needing to become returnable again) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 551.9 Td (Row lock \(SELECT ... FOR UPDATE on tickets\) ensures one request commits 200 and the second sees the) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 538.9 Td (updated status and returns 409 INVALID_TRANSITION. units_in_open_tickets excludes status = 'REJECTED',) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 525.9 Td (immediately restoring returnable balance.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 507.9 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 507.9 Td (Hanging or Failing Couriers -- One courier sleeping 6 s \(slow mode\) or returning HTTP 500 \(error mode\)) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 493.9 Td (DB connection is released first; both couriers are queried concurrently via asyncio.gather wrapped in) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 480.9 Td (asyncio.wait_for\(..., timeout=2.0\). Even a 6 s hang resolves in ~2.0 s \(< 3 s requirement\) with reason:) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 467.9 Td ("TIMEOUT", while healthy quotes are sorted by \(rate_paise, eta_days\).) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 449.9 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 449.9 Td (Concurrent Admin Refunds -- Two admins clicking Refund simultaneously \(different Idempotency-Keys\)) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 436.9 Td (during Razorpay's 400 ms network window, or retrying after a 502) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 422.9 Td (Two-phase claim protocol: Transaction 1 locks the ticket for < 1 ms, checks refund_requests for replay,) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 409.9 Td (verifies TO_BE_REFUNDED, and writes refund_claim_key before releasing the DB lock. A concurrent second) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 396.9 Td (admin sees the active claim and immediately gets 409 INVALID_STATE with zero extra Razorpay calls. On) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 383.9 Td (502 REFUND_FAILED, the claim is cleared so the ticket stays TO_BE_REFUNDED and retryable.) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 48.0 365.9 Td (*) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 365.9 Td (Mobile Double-Taps -- Parent tapping "Send OTP" or "Confirm & Lodge Return" twice on a slow mobile) Tj ET
+BT /F2 9.6 Tf 0.09 0.13 0.19 rg 56.0 352.9 Td (network) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 338.9 Td (Single-flight state.busy UI lock disables buttons immediately on tap, paired with a draft-scoped) Tj ET
+BT /F1 9.4 Tf 0.20 0.24 0.31 rg 64.0 325.9 Td (Idempotency-Key \(UUIDv4\) persisted across network retries.) Tj ET
+BT /F2 12.5 Tf 0.08 0.14 0.24 rg 48.0 303.9 Td (3. Decisions Where the Contract Was Silent) Tj ET
+0.80 G 0.60 w 48.0 285.4 m 547.3 285.4 l S
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 277.4 Td (1.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 277.4 Td (Token Format: Signed HS256 JWTs \(12h default TTL\) carrying sub, role, iat, exp, and phone) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 263.6 Td (\(customers\).) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 245.8 Td (2.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 245.8 Td (Ticket IDs: Positive 64-bit integers \(BIGSERIAL\), validated strictly as ASCII digits in URL paths.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 228.0 Td (3.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 228.0 Td (15-Day Window Exact Boundary: now - delivered_at > 15 days is OUTSIDE_RETURN_WINDOW; <= 15 days \(15) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 214.2 Td (x 24h\) is eligible.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 196.4 Td (4.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 196.4 Td (Staff Pagination Bounds: page_size values above 100 are clamped to 100 \("capped at 100"\); page < 1,) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 182.6 Td (page_size < 1, or unknown status values return 422 VALIDATION_ERROR.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 164.8 Td (5.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 164.8 Td (Retry After 502 REFUND_FAILED: Only 200 refund responses are stored in refund_requests, allowing an) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 151.0 Td (admin \(or client retry\) to re-attempt a failed payout once Razorpay recovers.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 133.2 Td (6.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 133.2 Td (Additive Portal Endpoints: Added POST /api/tickets/preview \(dry-run validation + GST calculation for) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 119.4 Td (the parent's review screen\) and GET /api/me/tickets \(list customer's own tickets\), plus extra) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 105.6 Td (metadata fields on Ticket objects \(permitted by contract ß5\).) Tj ET
+BT /F1 8.5 Tf 0.40 0.44 0.50 rg 48.0 26.0 Td (KOTU ReturnDesk -- Engineering Write-Up   |   Page 2 of 4) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 7216 >>
+stream
+BT /F2 12.5 Tf 0.08 0.14 0.24 rg 48.0 791.9 Td (4. Known Gaps) Tj ET
+0.80 G 0.60 w 48.0 773.4 m 547.3 773.4 l S
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 765.4 Td (1.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 765.4 Td (Mid-Flight Crash Between Razorpay HTTP Success and Local Commit: If Razorpay creates the refund) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 751.6 Td (\(rfnd_...\) and the API container crashes or loses TCP connectivity before Transaction 2 commits) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 737.8 Td (status = 'CLOSED', the ticket remains TO_BE_REFUNDED with a stamped refund_claim_key until the) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 724.0 Td (stale-claim TTL expires. Every Razorpay call already attaches notes: {"ticket_id": <id>}) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 710.2 Td (specifically to support reconciliation, but automated background reconciliation against Razorpay's) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 696.4 Td (GET /payments/{id}/refunds API is not yet wired up.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 678.6 Td (2.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 678.6 Td (Stateless Token Revocation & Rate Limiting: JWTs remain valid until exp unless JWT_SECRET rotates,) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 664.8 Td (and there is no per-IP / per-phone sliding-window rate limiter on /api/auth/otp/request or) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 651.0 Td (/api/auth/staff/login \(only a 5-attempt cap per live OTP in non-test mode\).) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 633.2 Td (3.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 633.2 Td (Real SMS Delivery: Outside APP_ENV=test, OTPs are hashed in otp_codes and emitted via a structured) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 619.4 Td (log stub \(send_sms\) rather than an integrated DLT-registered Indian SMS provider \(e.g. MSG91 /) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 605.6 Td (Gupshup\).) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 587.8 Td (4.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 587.8 Td (Order-Level vs Shipment-Level delivered_at: Following the simplified webhook payload, delivered_at) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 574.0 Td (is tracked once per order rather than per split fulfillment.) Tj ET
+BT /F2 12.5 Tf 0.08 0.14 0.24 rg 48.0 552.2 Td (5. What I Would Do Better With More Time) Tj ET
+0.80 G 0.60 w 48.0 533.7 m 547.3 533.7 l S
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 50.0 525.7 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 525.7 Td (Reconciliation Worker & Razorpay Idempotency/Webhooks: Add a background worker \(and refund.processed) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 512.1 Td (webhook receiver\) that reconciles tickets stuck with a stale refund_claim_key by querying Razorpay's) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 498.5 Td (refunds for notes.ticket_id == ticket.id before ever issuing a new refund request.) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 50.0 481.4 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 481.4 Td (Automated Reverse-Pickup Booking & AWB Tracking: Persist the warehouse's chosen courier quote, call) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 467.8 Td (POST /{courier}/pickup to generate an AWB, display pickup AWB & courier tracking link in the Parent) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 454.2 Td (Portal, and auto-advance sub-states from courier webhooks.) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 50.0 437.1 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 437.1 Td (Rate Limiting & Refresh/Session Store: Add Redis or PostgreSQL bucketed rate limiting on OTP requests) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 423.5 Td (and staff logins, plus server-side session revocation \(jti denylist or opaque hashed session tokens\).) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 50.0 406.4 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 406.4 Td (Automated Browser & Load Tests: Add Playwright end-to-end tests locked to a 360x800 mobile viewport) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 392.8 Td (and locust/k6 concurrency benchmarks in CI.) Tj ET
+BT /F2 12.5 Tf 0.08 0.14 0.24 rg 48.0 371.7 Td (6. Integrating Technology in Retail \(Uniform & Apparel Context\)) Tj ET
+0.80 G 0.60 w 48.0 353.2 m 547.3 353.2 l S
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 345.2 Td (1.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 345.2 Td (School-Specific Size Recommendation & Child Growth Modelling \(Preventing WRONG_SIZE Returns\):) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 327.4 Td (In school uniform e-commerce, WRONG_SIZE is the #1 return driver, especially right before a new) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 313.9 Td (academic term. By combining each school's garment spec chart \(chest/waist/length measurements per SKU\)) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 300.4 Td (with a parent's prior KOTU purchase history and standard age/height growth curves \("Your child wore) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 286.9 Td (Size 30 last April; 84% of students move to Size 32 this term"\), checkout prompts can prevent size) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 273.4 Td (mismatches before dispatch.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 255.9 Td (2.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 255.9 Td (Instant Inventory-Backed Size Exchanges \(Integrating OMS/Fynd Live Stock\):) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 238.1 Td (When a uniform doesn't fit two days before school reopens, a parent wants the right size fast -- not a) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 224.6 Td (5-day refund cycle. Integrating live SKU inventory \(such as Fynd's style inventory API\) into) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 211.1 Td (ReturnDesk lets parents convert a return into an instant 1-tap size exchange, placing a soft hold on) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 197.6 Td (the replacement size immediately once the reverse courier scans pickup at the doorstep.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 180.1 Td (3.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 180.1 Td (Serialized Garment QR Tags & Computer-Vision Warehouse QC:) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 162.3 Td (Printing a low-cost serialized QR code on the wash-care label links every physical shirt, blazer, or) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 148.8 Td (belt to its production batch, stitching vendor, and order line. At the Faridabad warehouse bench,) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 135.3 Td (scanning one QR tag opens the exact return ticket, guides a 10-second mobile QC checklist with photo) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 121.8 Td (capture, and feeds real-time defect analytics \(DEFECTIVE / QUALITY_ISSUE rates by fabric lot and) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 108.3 Td (vendor\) back to procurement.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 52.0 90.8 Td (4.) Tj ET
+BT /F1 9.8 Tf 0.09 0.13 0.19 rg 64.0 90.8 Td (School-Calendar Demand Sensing & Pre-Kitted Fulfilment:) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 73.0 Td (School uniform demand is sharply seasonal and predictable by school admission rosters and weather) Tj ET
+BT /F1 8.5 Tf 0.40 0.44 0.50 rg 48.0 26.0 Td (KOTU ReturnDesk -- Engineering Write-Up   |   Page 3 of 4) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 1608 >>
+stream
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 791.9 Td (shifts \(summer vs winter blazer transitions\). Integrating school partnership enrollment counts with) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 778.4 Td (historical SKU size curves lets warehouse ops pre-pack grade-wise uniform bundles and position safety) Tj ET
+BT /F1 9.6 Tf 0.09 0.13 0.19 rg 64.0 764.9 Td (stock in regional dark stores for same-day delivery during back-to-school peaks.) Tj ET
+BT /F2 12.5 Tf 0.08 0.14 0.24 rg 48.0 743.4 Td (7. AI Tools Used) Tj ET
+0.80 G 0.60 w 48.0 724.9 m 547.3 724.9 l S
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 50.0 716.9 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 716.9 Td (Google Antigravity \(AI Coding Assistant -- Claude / Gemini models\): Used to accelerate project) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 703.3 Td (scaffolding, cross-check every endpoint and error code against API_CONTRACT.md, draft the mobile CSS) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 689.7 Td (layout, and build the 60-check concurrency/fault-injection verification script) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 676.1 Td (\(scripts/verify_full_contract.py\).) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 50.0 659.0 Td (-) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 659.0 Td (Every architectural choice, SQL constraint, integer-paise GST formula, and concurrency protocol was) Tj ET
+BT /F1 9.7 Tf 0.09 0.13 0.19 rg 62.0 645.4 Td (designed, reviewed, tested against live Docker containers, and verified line by line.) Tj ET
+BT /F1 8.5 Tf 0.40 0.44 0.50 rg 48.0 26.0 Td (KOTU ReturnDesk -- Engineering Write-Up   |   Page 4 of 4) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000309 00000 n 
+0000000386 00000 n 
+0000007376 00000 n 
+0000007528 00000 n 
+0000014835 00000 n 
+0000014987 00000 n 
+0000022255 00000 n 
+0000022408 00000 n 
+0000024069 00000 n 
+0000024223 00000 n 
+trailer
+<< /Size 14 /Root 13 0 R >>
+startxref
+24273
+%%EOF

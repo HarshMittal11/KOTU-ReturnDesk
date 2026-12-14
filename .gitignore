@@ -1,17 +1,98 @@
-# Secrets / local config
+# ---------------------------------------------------------------------------
+# Secrets, environment files & private keys (keep .env.example tracked!)
+# ---------------------------------------------------------------------------
 .env
+.env.*
+*.env
 *.env.local
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
 
-# Python
+# ---------------------------------------------------------------------------
+# Personal study notes, assignment brief & transfer archives (never push ZIPs)
+# ---------------------------------------------------------------------------
+EXPLANATION_GUIDE.md
+Assignment-*.pdf
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# ---------------------------------------------------------------------------
+# Python, virtual environments & test/linter artifacts
+# ---------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
-.pytest_cache/
+*$py.class
+*.so
+.Python
 .venv/
 venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
 score_report.json
 
-# OS / editors
+# ---------------------------------------------------------------------------
+# OS & cross-machine file transfer junk (macOS AppleDouble, Windows, Linux)
+# ---------------------------------------------------------------------------
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---------------------------------------------------------------------------
+# Editors, IDEs & AI assistant local folders
+# ---------------------------------------------------------------------------
 .idea/
 .vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+.claude/
+.cursor/
+.gemini/
+.copilot/
+.aider*
+CLAUDE.md
+AGENTS.md
 
+# ---------------------------------------------------------------------------
+# Logs, local DB volumes, dumps & misc tooling
+# ---------------------------------------------------------------------------
+*.log
+logs/
+tmp/
+temp/
+pgdata/
+postgres-data/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+node_modules/
+npm-debug.log*
+yarn-error.log*

@@ -82,3 +82,4 @@ def staff_refund_ticket(
 ) -> dict:
     tid = parse_id(ticket_id, ticket_not_found())
     return refund_ticket(tid, key=key, actor_role=principal.role, actor_ref=principal.subject)
+
