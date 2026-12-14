@@ -89,12 +89,26 @@ def _reject_constant(name: str) -> Any:
     raise ValueError(f"{name} is not valid JSON")
 
 
+def _reject_nul(value: Any) -> Any:
+    if isinstance(value, str):
+        if "\x00" in value:
+            raise ValueError("NUL character is not allowed")
+    elif isinstance(value, list):
+        for item in value:
+            _reject_nul(item)
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            _reject_nul(k)
+            _reject_nul(v)
+    return value
+
+
 def parse_json_bytes(raw: bytes, **loads_kwargs: Any) -> Any:
-    """Strict JSON parsing: empty body, bad UTF-8, NaN/Infinity -> ValueError."""
+    """Strict JSON parsing: empty body, bad UTF-8, NUL bytes, NaN/Infinity -> ValueError."""
     if not raw or not raw.strip():
         raise ValueError("empty body")
     text = raw.decode("utf-8")  # UnicodeDecodeError is a ValueError
-    return json.loads(text, parse_constant=_reject_constant, **loads_kwargs)
+    return _reject_nul(json.loads(text, parse_constant=_reject_constant, **loads_kwargs))
 
 
 async def raw_body(request: Request) -> bytes:

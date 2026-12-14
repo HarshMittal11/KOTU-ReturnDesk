@@ -101,3 +101,4 @@ def run_seed() -> None:
     seed_staff()
     if settings.seed_demo_data:
         seed_demo_orders()
+

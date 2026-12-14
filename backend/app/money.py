@@ -41,3 +41,4 @@ def rupees_to_paise(value: object) -> int:
     if amount != amount.quantize(_ONE_PAISA):
         raise ValueError(f"amount has fractions of a paisa: {value!r}")
     return int(amount * 100)
+

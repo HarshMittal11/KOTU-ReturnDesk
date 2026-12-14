@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 MAX_BIGINT = 2**63 - 1
 
@@ -34,14 +34,8 @@ class CreateTicketIn(_Strict):
     items: list[TicketItemIn] = Field(min_length=1, max_length=100)
     note: str | None = Field(default=None, max_length=1000)
 
-    @model_validator(mode="after")
-    def _unique_lines(self) -> "CreateTicketIn":
-        ids = [i.line_item_id for i in self.items]
-        if len(ids) != len(set(ids)):
-            raise ValueError("each line_item_id may appear only once in items")
-        return self
-
 
 class TransitionIn(_Strict):
     to: Literal["LODGED", "WAREHOUSE_PENDING", "TO_BE_REFUNDED", "CLOSED", "REJECTED"]
     note: str | None = Field(default=None, max_length=1000)
+

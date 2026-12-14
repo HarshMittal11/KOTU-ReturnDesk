@@ -92,3 +92,4 @@ def verify_shopify_hmac(raw_body: bytes, header_value: str | None, secret: str) 
     except UnicodeEncodeError:
         return False
     return hmac.compare_digest(expected, provided)
+

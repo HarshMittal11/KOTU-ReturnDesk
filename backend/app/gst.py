@@ -66,7 +66,7 @@ def gst_rate(product_type: str | None, line_paid: int, quantity: int) -> int:
     `line_paid > threshold * quantity` so no division (and no rounding) is involved."""
     _check_int("line_paid", line_paid, 0)
     _check_int("quantity", quantity, 1)
-    if product_type in HIGH_RATE_PRODUCT_TYPES:
+    if (product_type or "").strip().upper() in HIGH_RATE_PRODUCT_TYPES:
         return HIGH_RATE
     if line_paid > HIGH_RATE_UNIT_THRESHOLD_PAISE * quantity:
         return HIGH_RATE
@@ -140,3 +140,4 @@ def compute_refund(
     """Rule 6: one RefundLine per requested (line, units); the total is their sum."""
     lines = [compute_refund_line(line, units, province_code) for line, units in requested]
     return sum(l.amount_paise for l in lines), lines
+

@@ -89,3 +89,4 @@ def install_error_handlers(app: FastAPI) -> None:
     async def _unhandled(_: Request, exc: Exception) -> JSONResponse:
         log.exception("Unhandled error: %s", exc)
         return JSONResponse(error_body("INTERNAL_ERROR", "Something went wrong"), status_code=500)
+

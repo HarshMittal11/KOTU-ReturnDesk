@@ -63,3 +63,4 @@ def transaction() -> Iterator[psycopg.Connection]:
         raise RuntimeError("Database pool is not initialised")
     with _pool.connection() as conn:
         yield conn
+

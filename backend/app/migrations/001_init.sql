@@ -121,3 +121,4 @@ CREATE TABLE refund_requests (
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (ticket_id, idempotency_key)
 );
+

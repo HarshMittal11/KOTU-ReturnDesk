@@ -38,3 +38,4 @@ def shopify_order_webhook(request: Request, body: bytes = Depends(raw_body)) -> 
         order_id, duplicate = ingest_order(conn, order, body.decode("utf-8"), webhook_id)
     log.info("Shopify order %s stored (webhook %s, duplicate=%s)", order_id, webhook_id, duplicate)
     return {"order_id": order_id, "duplicate": duplicate}
+

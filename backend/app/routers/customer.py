@@ -82,3 +82,4 @@ def read_ticket(ticket_id: str, principal: Principal = Depends(get_principal)) -
     if ticket is None:
         raise ticket_not_found()
     return ticket
+

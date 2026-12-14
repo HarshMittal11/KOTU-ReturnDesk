@@ -134,27 +134,19 @@ def find_by_idempotency_key(conn: psycopg.Connection, phone: str, key: str) -> d
     return load_ticket(conn, row["id"]) if row else None
 
 
-def price_return(
-    conn: psycopg.Connection, phone: str, body: CreateTicketIn, *, lock: bool, now: dt.datetime | None = None
-) -> PricedReturn:
-    """Validate a return request against the order and price it (contract section 5).
-
-    Order of checks (first failure wins). Shape errors (bad enum, empty items, quantity < 1)
-    were already rejected with 422 by the schema. Then:
-      404 ORDER_NOT_FOUND  - order missing OR owned by someone else (same answer: no leak)
-      422 VALIDATION_ERROR - line not in this order
-      422 NOT_DELIVERED / OUTSIDE_RETURN_WINDOW
-      422 QUANTITY_EXCEEDS_RETURNABLE
-    With lock=True the order row is locked (SELECT ... FOR UPDATE) until the transaction
-    ends, so two concurrent returns on the same order cannot both spend the same units.
-    """
-    now = now or utcnow()
+def _lock_customer_order(conn: psycopg.Connection, order_id: int, phone: str, *, lock: bool) -> dict:
     order = conn.execute(
-        "SELECT * FROM orders WHERE id = %s" + (" FOR UPDATE" if lock else ""), (body.order_id,)
+        "SELECT * FROM orders WHERE id = %s" + (" FOR UPDATE" if lock else ""), (order_id,)
     ).fetchone()
     if order is None or order["phone"] != phone:
         raise ApiError(404, "ORDER_NOT_FOUND", "Order not found")
+    return order
 
+
+def _price_locked_order(
+    conn: psycopg.Connection, order: dict, body: CreateTicketIn, *, now: dt.datetime | None = None
+) -> PricedReturn:
+    now = now or utcnow()
     lines = {
         l["line_item_id"]: l
         for l in conn.execute(
@@ -171,15 +163,21 @@ def price_return(
     if reason == "OUTSIDE_RETURN_WINDOW":
         raise ApiError(422, "OUTSIDE_RETURN_WINDOW", "The 15-day return window for this order has closed")
 
+    # Coalesce repeated line_item_ids (preserving first-seen order) so duplicate entries
+    # in `items` can never spend the same returnable unit twice.
+    qty_by_line: dict[int, int] = {}
+    for item in body.items:
+        qty_by_line[item.line_item_id] = qty_by_line.get(item.line_item_id, 0) + item.quantity
+
     used = units_in_open_tickets(conn, [order["id"]])
     requested = []
-    for item in body.items:
-        line = lines[item.line_item_id]
-        returnable = returnable_quantity(line["quantity"], used.get((order["id"], line["line_item_id"]), 0))
-        if item.quantity > returnable:
+    for line_item_id, req_qty in qty_by_line.items():
+        line = lines[line_item_id]
+        returnable = returnable_quantity(line["quantity"], used.get((order["id"], line_item_id), 0))
+        if req_qty > returnable:
             raise ApiError(
                 422, "QUANTITY_EXCEEDS_RETURNABLE",
-                f"Only {returnable} unit(s) of line {item.line_item_id} can still be returned",
+                f"Only {returnable} unit(s) of line {line_item_id} can still be returned",
             )
         requested.append(
             (
@@ -190,11 +188,19 @@ def price_return(
                     unit_price_paise=line["unit_price_paise"],
                     total_discount_paise=line["total_discount_paise"],
                 ),
-                item.quantity,
+                req_qty,
             )
         )
     total, refund_lines = compute_refund(requested, order["province_code"])
     return PricedReturn(order=order, total_paise=total, lines=refund_lines)
+
+
+def price_return(
+    conn: psycopg.Connection, phone: str, body: CreateTicketIn, *, lock: bool, now: dt.datetime | None = None
+) -> PricedReturn:
+    """Validate a return request against the order and price it (contract section 5)."""
+    order = _lock_customer_order(conn, body.order_id, phone, lock=lock)
+    return _price_locked_order(conn, order, body, now=now)
 
 
 def create_ticket(conn: psycopg.Connection, phone: str, key: str, body: CreateTicketIn) -> tuple[dict, bool]:
@@ -203,13 +209,15 @@ def create_ticket(conn: psycopg.Connection, phone: str, key: str, body: CreateTi
     if existing:
         return existing, False
 
-    priced = price_return(conn, phone, body, lock=True)
-
-    # Re-check under the order lock: a concurrent request with the same key on the same
-    # order may have committed while we waited for the lock.
+    # Lock the order row FIRST, then re-check the idempotency key before checking
+    # returnable quantities so two concurrent retries with the same key never fail
+    # with QUANTITY_EXCEEDS_RETURNABLE after the winner consumes the last unit.
+    order = _lock_customer_order(conn, body.order_id, phone, lock=True)
     existing = find_by_idempotency_key(conn, phone, key)
     if existing:
         return existing, False
+
+    priced = _price_locked_order(conn, order, body)
 
     note = body.note.strip() if body.note and body.note.strip() else None
     ticket_id = conn.execute(
@@ -234,3 +242,4 @@ def create_ticket(conn: psycopg.Connection, phone: str, key: str, body: CreateTi
         )
     add_event(conn, ticket_id, None, "LODGED", "CUSTOMER", phone, note)
     return load_ticket(conn, ticket_id), True
+

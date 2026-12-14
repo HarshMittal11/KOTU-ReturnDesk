@@ -32,3 +32,4 @@ def line_ineligible_reason(delivered_at: dt.datetime | None, now: dt.datetime, r
     if returnable <= 0:
         return FULLY_RETURNED
     return None
+

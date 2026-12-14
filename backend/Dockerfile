@@ -23,3 +23,4 @@ EXPOSE 8000
 # Migrations and seed data run inside the app's startup hook (see app/main.py),
 # guarded by a PostgreSQL advisory lock, so a plain `uvicorn` start is enough.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+

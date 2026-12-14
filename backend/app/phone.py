@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import re
 
-# Only digits and common separators are allowed; "+" only as the first character.
-_ALLOWED = re.compile(r"^\+?[\d\s\-().]+$")
+# Digits and common phone punctuation; an optional '+' may appear once before any digits.
+_ALLOWED = re.compile(r"^[\s(]*\+?[\d\s\-().]+$")
 _NATIONAL = re.compile(r"^[6-9]\d{9}$")
 
 
@@ -27,7 +27,7 @@ def normalize_phone(raw: object) -> str | None:
         return None
 
     digits = re.sub(r"\D", "", text)
-    if text.startswith("+"):
+    if "+" in text:
         # An explicit international prefix must be India's.
         if len(digits) != 12 or not digits.startswith("91"):
             return None

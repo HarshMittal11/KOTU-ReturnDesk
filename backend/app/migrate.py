@@ -39,3 +39,4 @@ def run_migrations() -> None:
                     conn.execute("INSERT INTO schema_migrations (version) VALUES (%s)", (path.stem,))
         finally:
             conn.execute("SELECT pg_advisory_unlock(%s)", (_LOCK_ID,))
+
